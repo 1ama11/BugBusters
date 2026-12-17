@@ -1,0 +1,153 @@
+PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: C:\Users\moheb\Projects\BugBusters\phpunit.xml
+
+...............................................................  63 / 118 ( 53%)
+.......................................................         118 / 118 (100%)
+
+Time: 00:00.791, Memory: 10.00 MB
+
+Attachment Check (Tests\Unit\BugDetails\AttachmentCheck)
+ ✔ Real png and text file are accepted
+ ✔ Program renamed to png is rejected
+ ✔ Svg and unknown extensions are rejected
+ ✔ Too large file is skipped with its name
+
+Auth Service (Tests\Unit\Auth\AuthService)
+ ✔ Correct credentials succeed and record the login
+ ✔ Wrong password and unknown email give the same generic result
+ ✔ Inactive account is blocked
+ ✔ Five failures throttle even the correct password
+ ✔ Registration refuses admin role
+ ✔ Registration hashes the password
+
+Bug Reporting (Tests\Unit\Bugs\BugReporting)
+ ✔ Report form requires every field
+ ✔ Report form rejects unknown severity
+ ✔ New bug is open with reporter and created history
+ ✔ Edit records only changed priority and severity
+
+Bug Status And Assignment (Tests\Unit\BugDetails\BugStatusAndAssignment)
+ ✔ Status change writes history and notifies the reporter
+ ✔ Stale expected status changes nothing
+ ✔ Invalid transition is refused
+ ✔ Reopening without a reason is refused
+ ✔ Notification respects preferences
+ ✔ Assignment records history and notifies the new assignee
+ ✔ Nothing changed saves nothing
+ ✔ Only active developers can be assigned
+ ✔ Unassigning stores null not text
+
+Bug Workflow (Tests\Unit\BugDetails\BugWorkflow)
+ ✔ Transitions with data set "Open -> In Progress (dev)"
+ ✔ Transitions with data set "In Progress -> Resolved (dev)"
+ ✔ Transitions with data set "Resolved -> Closed (tester)"
+ ✔ Transitions with data set "Resolved -> Closed (dev)"
+ ✔ Transitions with data set "Open -> Closed (dev)"
+ ✔ Transitions with data set "Closed -> Reopened (tester)"
+ ✔ Transitions with data set "Reopened -> In Progress (dev)"
+ ✔ Transitions with data set "Open -> Reopened (admin)"
+ ✔ Transitions with data set "Closed -> Open (admin)"
+ ✔ Transitions with data set "In Progress -> Closed (pm)"
+ ✔ Transitions with data set "Open -> Open (same status)"
+ ✔ Developers never see close
+ ✔ Only reopening needs a note
+
+Csrf (Tests\Unit\Auth\Csrf)
+ ✔ Token is random and stable within a session
+ ✔ Correct token is accepted
+ ✔ Wrong missing or empty token is rejected
+ ✔ No token in session rejects everything
+
+Notification Service (Tests\Unit\BugDetails\NotificationService)
+ ✔ Comment notifies reporter and assignee but not the author
+ ✔ Email only channel creates no in app notification
+ ✔ Send test reports the reason
+
+Password Policy (Tests\Unit\Auth\PasswordPolicy)
+ ✔ Policy with data set "valid"
+ ✔ Policy with data set "exactly 8"
+ ✔ Policy with data set "too short"
+ ✔ Policy with data set "digits only"
+ ✔ Policy with data set "letters only"
+
+Permission Service (Tests\Unit\Auth\PermissionService)
+ ✔ Role matrix with data set "Admin / users.manage"
+ ✔ Role matrix with data set "Project Manager / users.manage"
+ ✔ Role matrix with data set "Tester / users.manage"
+ ✔ Role matrix with data set "Developer / users.manage"
+ ✔ Role matrix with data set "Admin / settings.system"
+ ✔ Role matrix with data set "Project Manager / settings.system"
+ ✔ Role matrix with data set "Tester / settings.system"
+ ✔ Role matrix with data set "Developer / settings.system"
+ ✔ Role matrix with data set "Admin / projects.create"
+ ✔ Role matrix with data set "Project Manager / projects.create"
+ ✔ Role matrix with data set "Tester / projects.create"
+ ✔ Role matrix with data set "Developer / projects.create"
+ ✔ Role matrix with data set "Admin / bugs.report"
+ ✔ Role matrix with data set "Project Manager / bugs.report"
+ ✔ Role matrix with data set "Tester / bugs.report"
+ ✔ Role matrix with data set "Developer / bugs.report"
+ ✔ Role matrix with data set "Admin / bugs.assign"
+ ✔ Role matrix with data set "Project Manager / bugs.assign"
+ ✔ Role matrix with data set "Tester / bugs.assign"
+ ✔ Role matrix with data set "Developer / bugs.assign"
+ ✔ Role matrix with data set "Admin / bugs.delete"
+ ✔ Role matrix with data set "Project Manager / bugs.delete"
+ ✔ Role matrix with data set "Tester / bugs.delete"
+ ✔ Role matrix with data set "Developer / bugs.delete"
+ ✔ Role matrix with data set "Admin / bugs.view"
+ ✔ Role matrix with data set "Project Manager / bugs.view"
+ ✔ Role matrix with data set "Tester / bugs.view"
+ ✔ Role matrix with data set "Developer / bugs.view"
+ ✔ Role matrix with data set "Admin / reports.view"
+ ✔ Role matrix with data set "Project Manager / reports.view"
+ ✔ Role matrix with data set "Tester / reports.view"
+ ✔ Role matrix with data set "Developer / reports.view"
+ ✔ Unknown action and inactive user are denied
+ ✔ Developer can update only bugs assigned to them
+ ✔ Tester can update bugs they reported or are assigned to
+ ✔ Project manager edits only own projects
+ ✔ Comments and attachments belong to their author
+
+Report Service (Tests\Unit\Reports\ReportService)
+ ✔ Average resolution time in days with one decimal
+ ✔ Resolution rate counts resolved and closed
+ ✔ Severity is ordered and zero filled
+ ✔ Project percent done
+ ✔ Trend has six months ending this month
+
+User Service (Tests\Unit\Users\UserService)
+ ✔ Admin can change another users role
+ ✔ Admin cannot change own role
+ ✔ Admin cannot deactivate themselves
+ ✔ Last active admin cannot be demoted by another admin
+ ✔ Toggle status deactivates and reactivates
+ ✔ User with activity is not deleted
+ ✔ User without activity is deleted
+
+Validator (Tests\Unit\Auth\Validator)
+ ✔ Required rejects empty and spaces only
+ ✔ Valid data passes and is trimmed
+ ✔ Single rules with data set "email ok"
+ ✔ Single rules with data set "email no tld"
+ ✔ Single rules with data set "min too short"
+ ✔ Single rules with data set "max ok"
+ ✔ Single rules with data set "max too long"
+ ✔ Single rules with data set "in ok"
+ ✔ Single rules with data set "in not in list"
+ ✔ Single rules with data set "date ok"
+ ✔ Single rules with data set "date impossible"
+ ✔ Single rules with data set "int ok"
+ ✔ Single rules with data set "int decimal"
+ ✔ Single rules with data set "between inside"
+ ✔ Single rules with data set "between outside"
+ ✔ Single rules with data set "not_past past"
+ ✔ Nullable skips other rules when empty
+ ✔ Matches compares with other field
+ ✔ Passwords are not trimmed
+ ✔ Unique and exists use the database
+ ✔ Custom labels and messages
+
+OK (118 tests, 180 assertions)

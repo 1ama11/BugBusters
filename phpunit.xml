@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run all tests: php vendor/bin/phpunit. One module: add the testsuite option with Auth, Users, Bugs, BugDetails or Reports (see README). -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="Auth"><directory>tests/Unit/Auth</directory></testsuite>
+        <testsuite name="Users"><directory>tests/Unit/Users</directory></testsuite>
+        <testsuite name="Bugs"><directory>tests/Unit/Bugs</directory></testsuite>
+        <testsuite name="BugDetails"><directory>tests/Unit/BugDetails</directory></testsuite>
+        <testsuite name="Reports"><directory>tests/Unit/Reports</directory></testsuite>
+    </testsuites>
+    <source>
+        <include><directory>app</directory></include>
+        <exclude><directory>app/Views</directory></exclude>
+    </source>
+</phpunit>

@@ -1,0 +1,6 @@
+# Consistent line endings for every teammate (Windows and macOS/Linux)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.docx binary
+*.svg text eol=lf
