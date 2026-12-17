@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+title BugTrack — System context diagram
+left to right direction
+
+actor "Visitor" as Visitor
+actor "Developer" as Dev
+actor "Tester" as Tester
+actor "Project Manager" as PM
+actor "Administrator" as Admin
+
+rectangle "**BugTrack**\nweb application\n(PHP 8 MVC)" as BT #FDECEC
+
+database "MySQL / MariaDB\ndatabase server" as DB
+folder "Server file storage\n(storage/uploads)" as FS
+
+Visitor <--> BT : in: registration details, credentials\nout: account created, error messages
+Dev <--> BT : in: status changes, comments, attachments\nout: assigned bugs, notifications, reports
+Tester <--> BT : in: bug reports, assignments, close / reopen\nout: bug list, bug details, notifications
+PM <--> BT : in: projects, team members, assignments, deadlines\nout: project statistics, reports and charts
+Admin <--> BT : in: user accounts, roles, system settings\nout: user statistics, all bugs and projects
+
+BT <--> DB : SQL via PDO prepared statements\n(users, projects, bugs, history, notifications)
+BT <--> FS : uploaded files (random names)\n/ file contents for preview and download
+@enduml

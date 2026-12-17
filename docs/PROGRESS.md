@@ -1,6 +1,6 @@
 # Phase II progress
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-17 (documentation steps done in the clean clone `BugBusters-ahmed`)_
 
 ## Git rule (since 2026-12-16)
 No `git commit` and no `git push` by Claude. Each teammate commits their own files, following `handoff/HANDOFF.md`. This file is the only progress record.
@@ -40,10 +40,16 @@ No `git commit` and no `git push` by Claude. Each teammate commits their own fil
    - Verified with real git staging on a scratch clone of `main` (no commits). For each person in order: their `git rm` and the copy of their folder, then their exact `git add` line. Each person's staged changes were **exactly** their own files, nothing was left unadded, and their suite passed right after their step. The final tree matched this working copy byte for byte, and all 118 tests passed. No folder contains `config/config.php`.
    - Rebuild with `python tools/make_handoff.py` (git-ignored `tools/`) whenever a file changes.
 
+9. **Code on phase-2:** the five owners committed their modules (`0439338` Ahmed, `8d3cbf4` Ali, `a0e88f4` Abdelrahman, `5c5fedd` Youssef, `3ba95e6` Yahia). In the clean clone the suite re-ran with OK (118 tests, 180 assertions); `docs/test-results.txt` was refreshed from that run (same tests, new path and timing).
+10. **Browser check** (Playwright + Chromium, 1366 px, seeded data, 2026-12-17): 23 checks as Admin plus role checks as Developer, Tester and PM. Covered: both charts draw; the FR-9.7 "Chart unavailable" fallback when `chart.umd.min.js` is blocked; the status dialog (open, cancel, confirm, note in history); reopen without a reason blocked; uploads by browse (2400×1800 PNG scaled to 1600×1200 WebP), drag & drop and paste; a file over 5 MB skipped with a warning; image preview and download; Ctrl + Enter comment; no Close button for developers; `/users` redirect for a developer. No console errors. **No functional bugs were found, so no code was changed.** Two cosmetic issues found there were then fixed in Youssef's files (uncommitted): the bug ID no longer wraps (`white-space: nowrap` on `.bug-id-cell`), and the bug-list table card now scrolls sideways (`overflow-x: auto`). Before that, the table was cut off on phones with no way to scroll. The Report/Edit Bug page now uses the shared `.page-header` without Phase I's inner "BugTrack / Bug List / Report Bug" bar. Checked at 1366 px and 390 px; screenshots 04, 05 and 12 re-taken and the SDD rebuilt. The bug list itself still has that inner bar.
+11. **Diagrams** in `docs/diagrams/`: PlantUML sources + PNG for context, use case, activity (swimlanes), login sequence, class and ERD, with a shared `_style.iuml` (smetana layout, no Graphviz). PlantUML 1.2025.4 is in `tools/` (git-ignored).
+12. **Screenshots** in `docs/screenshots/`: 12 dark-theme screens at 1366 px.
+13. **SDD** `docs/SDD_BugTrack.docx` (31 pages), filled from the template with python-docx; Word built the table of contents. The class diagram and ERD are on landscape pages. Contents: UT-01 to UT-60 with traceability and browser checks BT-01 to BT-10. Rebuild with `python tools/docs-build/make_sdd.py` and then `tools/docs-build/word.ps1` (refreshes the TOC).
+14. **README** rewritten for Phase II; **`docs/DISCUSSION_GUIDE.md`** written (demo script, rubric → evidence table, per-person questions and answers).
+
 ## Next actions
-1. Ahmed follows `handoff/Ahmed/WHAT_TO_DO.md` first, then sends each teammate their own folder. The last person tells Ahmed, who opens the PR phase-2 → main.
-2. **Don't push this working copy's local `phase-2`**: it holds the earlier single-author commits (`7c32aa1`…`3a81991`) and is replaced by the team branch.
-3. Postponed (plan change): browser check of the charts, the FR-9.7 fallback, the status dialog and uploads; the 6 diagrams; screenshots and the SDD; README update; the discussion guide; CHECKPOINT 2.
+1. Ahmed reviews and commits the documentation (`README.md`, `docs/`). No commits by Claude.
+2. Open the PR phase-2 → main on GitHub.
 
 ## Decisions made
 - FR-0.2: a page GET without permission → dashboard plus a flash message. A forbidden POST or object access → 403.
@@ -59,10 +65,9 @@ No `git commit` and no `git push` by Claude. Each teammate commits their own fil
 ## Known issues
 - An upload larger than PHP `post_max_size` (40 MB) fails with 419 instead of the size warning.
 - There is no Content-Security-Policy on normal pages (inline handlers); escaping is the XSS defence.
-- `README.md` is still the Phase I version.
 
 ## Uncommitted changes in this working copy
-Everything since `3a81991`. The zips in `handoff/` contain the full Phase II file set per person; `handoff/files.json` lists every file and its owner.
+Only the documentation listed in items 9 to 14 (README.md, docs/). The code is committed on phase-2.
 
 ## How to run
 ```bash

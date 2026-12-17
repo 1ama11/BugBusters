@@ -1,0 +1,72 @@
+@startuml
+!include _style.iuml
+title BugTrack — Use case diagram
+left to right direction
+
+actor "Visitor" as Visitor
+actor "User" as User
+actor "Developer" as Dev
+actor "Tester" as Tester
+actor "Project Manager" as PM
+actor "Administrator" as Admin
+
+Dev -up-|> User
+Tester -up-|> User
+PM -up-|> User
+Admin -up-|> User
+
+rectangle "BugTrack" {
+  usecase "UC-01 Register account" as UC01
+  usecase "UC-02 Sign in / sign out" as UC02
+  usecase "UC-03 View dashboard" as UC03
+  usecase "UC-04 Manage users" as UC04
+  usecase "UC-05 Configure system settings" as UC05
+  usecase "UC-06 Manage projects" as UC06
+  usecase "UC-07 Report bug" as UC07
+  usecase "UC-08 Attach files" as UC08
+  usecase "UC-09 Assign bug" as UC09
+  usecase "UC-10 Change bug status" as UC10
+  usecase "UC-11 Reopen bug" as UC11
+  usecase "UC-12 Comment on bug" as UC12
+  usecase "UC-13 Search and filter bugs" as UC13
+  usecase "UC-14 View bug details" as UC14
+  usecase "UC-15 View reports" as UC15
+  usecase "UC-16 Manage personal settings" as UC16
+  usecase "Send notification" as NOTIFY
+}
+
+Visitor --> UC01
+Visitor --> UC02
+
+User --> UC03
+User --> UC10
+User --> UC12
+User --> UC13
+User --> UC14
+User --> UC15
+User --> UC16
+User --> UC08
+
+Tester --> UC07
+Tester --> UC09
+PM --> UC07
+PM --> UC09
+PM --> UC06
+Admin --> UC07
+Admin --> UC09
+Admin --> UC06
+Admin --> UC04
+Admin --> UC05
+
+UC11 .> UC10 : <<extend>>\n(reason required)
+UC09 ..> NOTIFY : <<include>>
+UC10 ..> NOTIFY : <<include>>
+UC12 ..> NOTIFY : <<include>>
+
+legend bottom
+  UC-10: only users who can update the bug (Admin, Project Manager,
+  the assigned Developer, a Tester who reported it or is assigned to it).
+  Developers cannot close a bug.
+  UC-08: Admin, Project Manager, Tester, or anyone who can update the bug.
+end legend
+@enduml

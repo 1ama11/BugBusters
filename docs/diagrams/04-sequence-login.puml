@@ -1,0 +1,67 @@
+@startuml
+!include _style.iuml
+title BugTrack — Sequence diagram: sign in (POST /login)
+autonumber
+
+actor "Visitor" as V
+participant "Browser" as B
+participant "index.php\n(front controller)" as FC
+participant "Router" as R
+participant "CsrfMiddleware" as CSRF
+participant "GuestMiddleware" as G
+participant "AuthController" as AC
+participant "Validator" as VAL
+participant "AuthService" as AS
+participant "LoginAttempt\nRepository" as LA
+participant "User\nRepository" as UR
+participant "Auth / Session" as SES
+database "MySQL" as DB
+
+V -> B : enter email + password, click "Sign in"
+B -> FC : POST /login (email, password, _token)
+FC -> R : dispatch(request)
+R -> CSRF : handle(request, next)
+alt token missing or wrong
+  CSRF --> B : 419 "Your form expired"
+else token valid
+  CSRF -> G : next(request)
+  alt already signed in
+    G --> B : 302 redirect /dashboard
+  else guest
+    G -> AC : login()
+    AC -> VAL : validate(email: required|email,\npassword: required)
+    alt invalid input
+      VAL --> AC : errors
+      AC --> B : 302 /login + field errors (email kept)
+    else valid
+      AC -> AS : attempt(email, password, ip)
+      AS -> LA : countRecent(email, ip, 15 min)
+      LA -> DB : SELECT COUNT(*) FROM login_attempts
+      alt 5 or more failures
+        AS --> AC : AuthResult THROTTLED
+        AC --> B : 302 /login + "Too many failed sign-in attempts"
+      else under the limit
+        AS -> UR : findByEmail(email)
+        UR -> DB : SELECT … FROM users WHERE email = ?
+        alt unknown email or password_verify() fails
+          AS -> LA : add(email, ip)
+          AS --> AC : AuthResult INVALID
+          AC --> B : 302 /login + one generic error
+        else account inactive
+          AS --> AC : AuthResult INACTIVE
+          AC --> B : 302 /login + "This account is inactive"
+        else success
+          AS -> LA : clear(email, ip)
+          AS -> UR : recordLogin(userId)
+          AS --> AC : AuthResult success(user)
+          AC -> SES : Auth::login(user)
+          SES -> SES : Session::regenerate()\n(new session id)
+          AC --> B : 302 to intended internal path\n(default /dashboard)
+          B -> FC : GET /dashboard
+          FC --> B : dashboard page for the user's role
+        end
+      end
+    end
+  end
+end
+@enduml

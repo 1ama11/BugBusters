@@ -1,0 +1,60 @@
+@startuml
+!include _style.iuml
+title BugTrack — Activity diagram: bug life cycle (report → fix → verify)
+
+|Tester|
+start
+:Open "Report bug" form;
+:Enter title, description, project,\nseverity and priority;
+:Submit form;
+|BugTrack system|
+:Validate fields (Table 9)\nand CSRF token;
+if (Input valid?) then (no)
+  |Tester|
+  :See error next to each field\n(input is kept);
+  stop
+else (yes)
+  |BugTrack system|
+  :Save bug with status **Open**\nand a "created" history entry;
+endif
+|Project Manager|
+:Assign a developer\nand set a deadline;
+|BugTrack system|
+:Save assignment + history\n(one transaction);
+:Notify the assigned developer;
+|Developer|
+:Start progress;
+|BugTrack system|
+:Status **Open → In Progress**;
+|Developer|
+:Fix the bug;
+:Mark as resolved;
+|BugTrack system|
+:Check transition (Table 10)\nand expected status;
+if (Status changed by someone else?) then (yes)
+  :Refuse, show warning,\nreload the page;
+  |Developer|
+  :Retry on the current status;
+else (no)
+  |BugTrack system|
+  :Status **In Progress → Resolved**;
+  :Notify reporter and assignee;
+endif
+|Tester|
+:Verify the fix;
+if (Fixed?) then (yes)
+  :Close bug;
+  |BugTrack system|
+  :Status **Resolved → Closed**;
+  stop
+else (no)
+  |Tester|
+  :Reopen with a reason\n(required);
+  |BugTrack system|
+  :Status **Resolved → Reopened**;
+  :Notify reporter and assignee;
+  |Developer|
+  :Work on the bug again\n(Reopened → In Progress);
+  stop
+endif
+@enduml

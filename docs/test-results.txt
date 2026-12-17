@@ -1,12 +1,12 @@
 PHPUnit 11.5.58 by Sebastian Bergmann and contributors.
 
 Runtime:       PHP 8.4.28
-Configuration: C:\Users\moheb\Projects\BugBusters\phpunit.xml
+Configuration: C:\Users\moheb\Projects\BugBusters-ahmed\phpunit.xml
 
 ...............................................................  63 / 118 ( 53%)
 .......................................................         118 / 118 (100%)
 
-Time: 00:00.791, Memory: 10.00 MB
+Time: 00:00.800, Memory: 10.00 MB
 
 Attachment Check (Tests\Unit\BugDetails\AttachmentCheck)
  ✔ Real png and text file are accepted

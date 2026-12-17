@@ -1,0 +1,36 @@
+' Shared look for all BugTrack diagrams (included by each .puml)
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam BackgroundColor white
+skinparam roundCorner 8
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FDECEC
+  BorderColor #C62828
+}
+skinparam rectangle {
+  BorderColor #444444
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  HeaderBackgroundColor #FDECEC
+}
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  DiamondBackgroundColor #FFF4E5
+}
+skinparam sequence {
+  LifeLineBorderColor #888888
+  ParticipantBackgroundColor #FDECEC
+  ParticipantBorderColor #C62828
+}
+skinparam note {
+  BackgroundColor #FFFBE6
+  BorderColor #B8A200
+}

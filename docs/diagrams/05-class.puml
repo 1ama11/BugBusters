@@ -1,0 +1,211 @@
+@startuml
+!include _style.iuml
+title BugTrack — Design class diagram (main classes)
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+
+package "Core" {
+  class Router {
+    - routes : array
+    + get(path, handler, middleware) : void
+    + post(path, handler, middleware) : void
+    + dispatch(request : Request) : void
+    - runPipeline(route, request, params) : void
+  }
+  interface Middleware {
+    + handle(request : Request, next : callable) : void
+  }
+  class AuthMiddleware
+  class RoleMiddleware
+  class CsrfMiddleware
+  class GuestMiddleware
+  abstract class Controller {
+    # app : Container
+    # request : Request
+    # render(view, data) : void
+    # redirect(path) : never
+    # validate(data, rules, redirectTo) : array
+    # authorize(action, subject) : void
+  }
+  class Database <<Singleton>> {
+    - {static} connection : PDO
+    - __construct()
+    + {static} connection() : PDO
+  }
+}
+
+package "Controllers" {
+  class BugController {
+    + index() : void
+    + create() : void
+    + store() : void
+    + update(id) : void
+    + destroy(id) : void
+  }
+  class BugDetailsController {
+    + show(id) : void
+    + changeStatus(id) : void
+    + assign(id) : void
+  }
+  class AuthController {
+    + login() : void
+    + register() : void
+    + logout() : void
+  }
+}
+
+package "Services" {
+  class PermissionService {
+    - TABLE : array
+    + can(user : User, action : string, subject : ?object) : bool
+    - canUpdateBug(user : User, bug : Bug) : bool
+  }
+  class BugWorkflow {
+    + TRANSITIONS : array
+    + NOTE_REQUIRED : array
+    + allowedTransitions(current, role) : string[]
+    + canTransition(from, to, role) : bool
+    + requiresNote(to) : bool
+  }
+  class BugService {
+    + report(data, reporter : User) : int
+    + update(bug : Bug, changes, actor : User) : void
+    + assign(bug : Bug, assigneeId, deadline, note, actor : User) : bool
+    + changeStatus(bug : Bug, expected, new, note, actor : User) : bool
+    + delete(bug : Bug) : void
+  }
+  class NotificationService {
+    + notify(userId, bugId, type, message) : bool
+    + bugAssigned(bug, assigneeId, actor) : void
+    + statusChanged(bug, newStatus, actor) : void
+    + commentAdded(bug, author) : void
+  }
+  class AuthService {
+    + MAX_ATTEMPTS = 5
+    + attempt(email, password, ip) : AuthResult
+    + register(data) : User
+    + changePassword(user, current, new) : ?string
+  }
+}
+
+package "Repositories" {
+  interface BugRepositoryInterface {
+    + find(id) : ?Bug
+    + search(filters, sort, page, perPage) : array
+    + create(data) : int
+    + updateStatus(id, expected, new) : bool
+  }
+  interface UserRepositoryInterface {
+    + find(id) : ?User
+    + findByEmail(email) : ?User
+    + countActiveAdmins() : int
+  }
+  interface BugHistoryRepositoryInterface {
+    + add(bugId, userId, field, old, new, note) : void
+  }
+  interface NotificationRepositoryInterface {
+    + create(userId, bugId, type, message) : void
+  }
+  class PdoBugRepository
+  class PdoUserRepository
+}
+
+package "Models" {
+  class User {
+    + id : int
+    + name : string
+    + email : string
+    + role : string
+    + status : string
+    + isActive() : bool
+    + isAdmin() : bool
+  }
+  class Project {
+    + id : int
+    + key : string
+    + name : string
+    + status : string
+    + managerId : int
+    + memberIds : int[]
+  }
+  class Bug {
+    + id : int
+    + projectId : int
+    + title : string
+    + severity : string
+    + priority : string
+    + status : string
+    + reportedBy : int
+    + assignedTo : ?int
+    + deadline : ?string
+    + isOpen() : bool
+    + isOverdue() : bool
+  }
+  class Comment {
+    + id : int
+    + bugId : int
+    + userId : int
+    + body : string
+  }
+  class BugHistory {
+    + bugId : int
+    + changedBy : int
+    + field : string
+    + oldValue : ?string
+    + newValue : ?string
+    + note : ?string
+  }
+  class Attachment {
+    + bugId : int
+    + originalName : string
+    + storedName : string
+    + mimeType : string
+    + sizeBytes : int
+  }
+}
+
+Middleware <|.. AuthMiddleware
+Middleware <|.. RoleMiddleware
+Middleware <|.. CsrfMiddleware
+Middleware <|.. GuestMiddleware
+Router o--> "0..*" Middleware : runs chain >
+Router ..> Controller : creates >
+Controller <|-- BugController
+Controller <|-- BugDetailsController
+Controller <|-- AuthController
+RoleMiddleware ..> PermissionService : uses >
+
+BugDetailsController ..> BugService : uses >
+BugDetailsController ..> PermissionService : uses >
+BugController ..> BugService : uses >
+AuthController ..> AuthService : uses >
+
+BugService --> "1" BugWorkflow
+BugService --> "1" NotificationService
+BugService --> "1" BugRepositoryInterface
+BugService --> "1" BugHistoryRepositoryInterface
+NotificationService --> "1" NotificationRepositoryInterface
+AuthService --> "1" UserRepositoryInterface
+
+BugRepositoryInterface <|.. PdoBugRepository
+UserRepositoryInterface <|.. PdoUserRepository
+PdoBugRepository ..> Database : uses >
+PdoUserRepository ..> Database : uses >
+
+Project "0..*" --> "1" User : manager
+Project "0..*" -- "0..*" User : members
+Bug "0..*" --> "1" Project
+Bug "0..*" --> "1" User : reporter
+Bug "0..*" --> "0..1" User : assignee
+Bug "1" *-- "0..*" Comment
+Bug "1" *-- "0..*" BugHistory
+Bug "1" *-- "0..*" Attachment
+
+' layout hints: stack the layers vertically to keep the diagram narrow
+Router -[hidden]down-> Middleware
+AuthMiddleware -[hidden]down-> BugDetailsController
+BugService -[hidden]down-> NotificationService
+NotificationService -[hidden]down-> NotificationRepositoryInterface
+PdoBugRepository -[hidden]down-> Bug
+@enduml

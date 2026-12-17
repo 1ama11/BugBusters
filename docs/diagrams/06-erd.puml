@@ -1,0 +1,146 @@
+@startuml
+!include _style.iuml
+title BugTrack — Entity relationship diagram (MySQL, 11 tables)
+hide circle
+hide empty members
+skinparam linetype ortho
+
+entity "users" as users {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * name : VARCHAR(60)
+  * email : VARCHAR(190) <<UNIQUE>>
+  * password_hash : VARCHAR(255)
+  * role : ENUM(Admin, Project Manager, Tester, Developer)
+  * status : ENUM(Active, Inactive)
+  job_title : VARCHAR(60)
+  last_login_at : DATETIME
+  * created_at / updated_at : DATETIME
+}
+
+entity "user_preferences" as prefs {
+  * **user_id** : INT UNSIGNED <<PK, FK>>
+  --
+  * date_format : ENUM(medium, dmy, iso)
+  * sidebar_collapsed : TINYINT(1)
+  * notify_bug_assigned, notify_status_changed,
+    notify_new_comment, notify_project_updates,
+    notify_weekly_summary : TINYINT(1)
+  * notify_channel : ENUM(in-app, email, both)
+}
+
+entity "projects" as projects {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * project_key : VARCHAR(5) <<UNIQUE>>
+  * name : VARCHAR(60) <<UNIQUE>>
+  * description : VARCHAR(300)
+  * status : ENUM(Active, On Hold, Completed)
+  * manager_id : INT UNSIGNED <<FK>>
+  * created_at / updated_at : DATETIME
+}
+
+entity "project_members" as members {
+  * **project_id** : INT UNSIGNED <<PK, FK>>
+  * **user_id** : INT UNSIGNED <<PK, FK>>
+}
+
+entity "bugs" as bugs {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * project_id : INT UNSIGNED <<FK>>
+  * title : VARCHAR(150)
+  * description : TEXT
+  * severity : ENUM(Low, Medium, High, Critical)
+  * priority : ENUM(Low, Medium, High, Critical)
+  * status : ENUM(Open, In Progress, Resolved, Closed, Reopened)
+  * reported_by : INT UNSIGNED <<FK>>
+  assigned_to : INT UNSIGNED <<FK>>
+  deadline : DATE
+  * created_at / updated_at : DATETIME
+}
+
+entity "comments" as comments {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * bug_id : INT UNSIGNED <<FK>>
+  * user_id : INT UNSIGNED <<FK>>
+  * body : VARCHAR(1000)
+  * created_at / updated_at : DATETIME
+}
+
+entity "bug_history" as history {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * bug_id : INT UNSIGNED <<FK>>
+  * changed_by : INT UNSIGNED <<FK>>
+  * field : ENUM(created, status, assigned_to,
+    priority, severity, deadline)
+  old_value / new_value : VARCHAR(100)
+  note : VARCHAR(300)
+  * created_at : DATETIME
+}
+
+entity "attachments" as attachments {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * bug_id : INT UNSIGNED <<FK>>
+  * uploaded_by : INT UNSIGNED <<FK>>
+  * original_name : VARCHAR(255)
+  * stored_name : CHAR(36) <<UNIQUE>>
+  * mime_type : VARCHAR(100)
+  * size_bytes : INT UNSIGNED
+  * created_at : DATETIME
+}
+
+entity "notifications" as notifications {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * user_id : INT UNSIGNED <<FK>>
+  bug_id : INT UNSIGNED <<FK>>
+  * type : ENUM(bug_assigned, status_changed,
+    new_comment, test)
+  * message : VARCHAR(255)
+  * is_read : TINYINT(1)
+  * created_at : DATETIME
+}
+
+entity "settings" as settings {
+  * **setting_key** : VARCHAR(50) <<PK>>
+  --
+  * setting_value : VARCHAR(255)
+}
+
+entity "login_attempts" as attempts {
+  * **id** : INT UNSIGNED <<PK>>
+  --
+  * email : VARCHAR(190)
+  * ip_address : VARCHAR(45)
+  * attempted_at : DATETIME
+}
+
+users ||--|| prefs : has
+users ||--o{ projects : manages
+projects ||--o{ members : has
+users ||--o{ members : belongs to
+projects ||--o{ bugs : contains
+users ||--o{ bugs : reports
+users |o--o{ bugs : "assigned to"
+bugs ||--o{ comments : has
+users ||--o{ comments : writes
+bugs ||--o{ history : records
+users ||--o{ history : changes
+bugs ||--o{ attachments : has
+users ||--o{ attachments : uploads
+users ||--o{ notifications : receives
+bugs |o--o{ notifications : about
+
+note bottom of settings
+  Stand-alone key/value table
+  (Table 11 system settings).
+end note
+note bottom of attempts
+  Stand-alone; 5 failures per
+  email + IP in 15 min block sign-in.
+end note
+@enduml
