@@ -230,7 +230,8 @@ body {
   background: var(--bugs-bg-card);
   border: 1px solid var(--bugs-border);
   border-radius: var(--bugs-radius-lg);
-  overflow: hidden;
+  /* The table has a min-width; on narrow screens it scrolls sideways inside the card instead of being cut off */
+  overflow-x: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
@@ -270,6 +271,7 @@ body {
   color: var(--bugs-secondary);
   font-weight: 600;
   font-size: 0.825rem;
+  white-space: nowrap; /* keep "BUG-001" on one line */
 }
 
 .bug-title-cell {
