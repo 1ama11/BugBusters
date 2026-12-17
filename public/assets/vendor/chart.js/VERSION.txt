@@ -1,0 +1,4 @@
+Chart.js 4.6.3 (MIT License, see LICENSE.md)
+Source: npm package chart.js@4.6.3, file dist/chart.umd.min.js
+npm shasum of the package: 50bcd26b173fc31dda6221ca6629af58c4e29e4a
+Served locally (no CDN). The sourceMappingURL comment was removed because the .map file is not included.
